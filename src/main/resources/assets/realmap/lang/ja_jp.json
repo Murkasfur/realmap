@@ -1,0 +1,17 @@
+{
+  "realmap.world.on": "現実の地図：オン",
+  "realmap.world.off": "現実の地図：オフ",
+  "realmap.minimap.on": "ミニマップの現実の地図：オン",
+  "realmap.minimap.off": "ミニマップの現実の地図：オフ",
+  "realmap.opacity": "不透明度：%s%%",
+  "realmap.opacity.tip": "現実の地図が Xaero の地図を覆う濃さ",
+  "realmap.noscale": "Tellus のワールドではありません：config/realmap-client.toml で worldScale を設定してください",
+  "realmap.layer.streets": "道路",
+  "realmap.layer.topo": "地形",
+  "realmap.layer.satellite": "衛星",
+  "realmap.layer.custom": "カスタム",
+  "realmap.layer.tip": "地図の種類：クリックで切り替え",
+  "key.realmap.toggle_world": "ワールドマップの現実の地図を切り替え",
+  "key.realmap.toggle_minimap": "ミニマップの現実の地図を切り替え",
+  "key.categories.realmap": "Real Map"
+}

@@ -1,0 +1,17 @@
+{
+  "realmap.world.on": "Echte kaart: aan",
+  "realmap.world.off": "Echte kaart: uit",
+  "realmap.minimap.on": "Echte kaart op de minikaart: aan",
+  "realmap.minimap.off": "Echte kaart op de minikaart: uit",
+  "realmap.opacity": "Dekking: %s%%",
+  "realmap.opacity.tip": "Hoe sterk de echte kaart die van Xaero bedekt",
+  "realmap.noscale": "Geen Tellus-wereld: stel worldScale in via config/realmap-client.toml",
+  "realmap.layer.streets": "Straten",
+  "realmap.layer.topo": "Reliëf",
+  "realmap.layer.satellite": "Satelliet",
+  "realmap.layer.custom": "Eigen",
+  "realmap.layer.tip": "Kaartbeeld: klik om te wisselen",
+  "key.realmap.toggle_world": "Echte kaart op de wereldkaart aan/uit",
+  "key.realmap.toggle_minimap": "Echte kaart op de minikaart aan/uit",
+  "key.categories.realmap": "Real Map"
+}

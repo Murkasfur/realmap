@@ -1,0 +1,17 @@
+{
+  "realmap.world.on": "Echte Karte: an",
+  "realmap.world.off": "Echte Karte: aus",
+  "realmap.minimap.on": "Echte Karte auf der Minikarte: an",
+  "realmap.minimap.off": "Echte Karte auf der Minikarte: aus",
+  "realmap.opacity": "Deckkraft: %s%%",
+  "realmap.opacity.tip": "Wie stark die echte Karte Xaeros Karte überdeckt",
+  "realmap.noscale": "Keine Tellus-Welt: worldScale in config/realmap-client.toml eintragen",
+  "realmap.layer.streets": "Straßen",
+  "realmap.layer.topo": "Relief",
+  "realmap.layer.satellite": "Satellit",
+  "realmap.layer.custom": "Eigene",
+  "realmap.layer.tip": "Kartenbild: zum Wechseln klicken",
+  "key.realmap.toggle_world": "Echte Karte auf der Weltkarte umschalten",
+  "key.realmap.toggle_minimap": "Echte Karte auf der Minikarte umschalten",
+  "key.categories.realmap": "Real Map"
+}

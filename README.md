@@ -9,6 +9,7 @@ Shows the real-world map on [Xaero's World Map](https://modrinth.com/mod/xaeros-
 - A real map on the full-screen map and on the minimap, each with its own on/off button
 - Three pictures to choose from: streets, topographic and satellite
 - An opacity slider, from a light hint to fully covering
+- Translations into 21 languages besides English
 - Key bindings for both maps (unbound by default, see Controls > Real Map)
 
 | Topographic | Satellite | Minimap |
@@ -18,7 +19,7 @@ Shows the real-world map on [Xaero's World Map](https://modrinth.com/mod/xaeros-
 ## Requirements
 
 - Minecraft 1.21.1, NeoForge 21.1.200 or newer
-- Xaero's World Map 1.47.0+ and Xaero's Minimap 26.6.0+
+- Xaero's World Map 1.47.x and Xaero's Minimap 26.6.x (newer lines are blocked until they are checked, because the mod hooks into Xaero's internals)
 - Tellus 0.8.1+ for automatic positioning in single player
 - An internet connection
 
@@ -26,7 +27,7 @@ The mod is client-side. On a server, set `worldScale` (metres per block) in `con
 
 ## Network use
 
-Map pictures are downloaded from the selected map server for the area you look at. That server sees your IP address and which tiles were requested. Nothing else is sent. Pictures are kept in `realmap-tiles` in the game folder for as long as the server allows.
+Map pictures are downloaded from the selected map server for the area you look at. That server sees your IP address and which tiles were requested. Nothing else is sent. Pictures are kept in `realmap-tiles` in the game folder. Once one passes the server's expiry time, the mod asks the server whether it changed before using it again. Pictures that expired over a week ago are deleted at the next start.
 
 To use another server, set `customTileUrl`, `customCredit` and `customMaxZoom` in the config. Please keep to that server's usage policy.
 

@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.107'
 }
 
-version = '1.1.0'
+version = '1.1.1'
 group = 'net.murkas.realmap'
 base { archivesName = 'realmap-neoforge-1.21.1' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -26,6 +26,10 @@ dependencies {
     compileOnly 'maven.modrinth:xaeros-world-map:neoforge-1.21.1-1.47.0'
     compileOnly 'maven.modrinth:xaeros-minimap:neoforge-1.21.1-26.6.0'
     compileOnly 'maven.modrinth:tellus:RW0TPkvS'
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'com.google.code.gson:gson:2.11.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
@@ -33,3 +37,4 @@ jar {
     manifest.attributes('Implementation-Version': project.version)
     from('LICENSE')
 }
+test { useJUnitPlatform() }

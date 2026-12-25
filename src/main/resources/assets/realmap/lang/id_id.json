@@ -1,0 +1,17 @@
+{
+  "realmap.world.on": "Peta nyata: aktif",
+  "realmap.world.off": "Peta nyata: nonaktif",
+  "realmap.minimap.on": "Peta nyata di peta mini: aktif",
+  "realmap.minimap.off": "Peta nyata di peta mini: nonaktif",
+  "realmap.opacity": "Opasitas: %s%%",
+  "realmap.opacity.tip": "Seberapa kuat peta nyata menutupi peta Xaero",
+  "realmap.noscale": "Bukan dunia Tellus: atur worldScale di config/realmap-client.toml",
+  "realmap.layer.streets": "Jalan",
+  "realmap.layer.topo": "Relief",
+  "realmap.layer.satellite": "Satelit",
+  "realmap.layer.custom": "Kustom",
+  "realmap.layer.tip": "Jenis peta: klik untuk mengganti",
+  "key.realmap.toggle_world": "Aktif/nonaktifkan peta nyata di peta dunia",
+  "key.realmap.toggle_minimap": "Aktif/nonaktifkan peta nyata di peta mini",
+  "key.categories.realmap": "Real Map"
+}

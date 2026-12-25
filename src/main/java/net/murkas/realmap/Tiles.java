@@ -8,25 +8,23 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.ByteBuffer;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.FileTime;
 import java.time.Duration;
-import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.LinkedBlockingDeque;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -37,11 +35,11 @@ import org.lwjgl.system.MemoryUtil;
 
 /** Loads map tiles: memory, then disk, then network. All public methods run on the render thread. */
 final class Tiles {
-    private static final int MAX_TEXTURES = 320;
+    private static final int MAX_TEXTURES = 640;
     private static final int UPLOADS_PER_FRAME = 6;
-    /** Used only when a server sends no caching headers; the OpenStreetMap policy asks for at least 7 days then. */
-    private static final long DEFAULT_TTL_MS = Duration.ofDays(7).toMillis();
     private static final long RETRY_MS = 30_000;
+    /** The server says it has no such tile; no use asking again soon. */
+    private static final long RETRY_MISSING_MS = 600_000;
     private static final String USER_AGENT = "RealMap/" + RealMap.version() + " (Minecraft mod; +https://github.com/Murkasfur/realmap; contact: info@murkas.net)";
 
     record Key(Layer layer, int z, int x, int y) {}
@@ -53,7 +51,12 @@ final class Tiles {
         volatile long wantedFrame;
     }
 
-    private record Loaded(Key key, Entry entry, NativeImage image) {}
+    /** A null image with retryMs 0 means the download was skipped, not that it failed. */
+    private record Loaded(Key key, Entry entry, NativeImage image, long retryMs) {}
+
+    private static final class MissingTile extends IOException {
+        MissingTile() { super("HTTP 404"); }
+    }
 
     private static final LinkedHashMap<Key, Entry> ENTRIES = new LinkedHashMap<>(256, 0.75f, true);
     private static final ConcurrentLinkedQueue<Loaded> READY = new ConcurrentLinkedQueue<>();
@@ -67,6 +70,8 @@ final class Tiles {
         t.setDaemon(true);
         return t;
     });
+    private static final Object DISK = new Object();
+    private static final AtomicBoolean CLEANED = new AtomicBoolean();
     private static HttpClient http;
     private static volatile long frame;
     private static long uploadFrame = -1;
@@ -80,7 +85,7 @@ final class Tiles {
             Loaded l = READY.poll();
             if (l == null) break;
             l.entry.loading = false;
-            if (l.image == null) { l.entry.retryAt = System.currentTimeMillis() + RETRY_MS; continue; }
+            if (l.image == null) { l.entry.retryAt = l.retryMs == 0 ? 0 : System.currentTimeMillis() + l.retryMs; continue; }
             if (ENTRIES.get(l.key) != l.entry) { l.image.close(); continue; }
             DynamicTexture tex = new DynamicTexture(l.image);
             tex.setFilter(true, false);
@@ -105,29 +110,79 @@ final class Tiles {
         return e.texture;
     }
 
+    /** True while waiting to retry after a real error. */
+    static boolean failed(Key key) {
+        Entry e = ENTRIES.get(key);
+        return e != null && e.retryAt > System.currentTimeMillis();
+    }
+
+    /**
+     * Drops the tiles unseen for longest. Waiting downloads count too: after a fast scroll there can be thousands, and
+     * keeping them would push out the pictures on screen. Tiles wanted in the last two seconds always stay.
+     */
     private static void trim() {
         if (ENTRIES.size() <= MAX_TEXTURES) return;
         List<ResourceLocation> old = new ArrayList<>();
-        Iterator<Map.Entry<Key, Entry>> it = ENTRIES.entrySet().iterator();
-        while (ENTRIES.size() - old.size() > MAX_TEXTURES && it.hasNext()) {
-            Entry e = it.next().getValue();
-            if (e.loading) continue;
+        Iterator<Entry> it = ENTRIES.values().iterator();
+        while (ENTRIES.size() > MAX_TEXTURES && it.hasNext()) {
+            Entry e = it.next();
+            if (wanted(e)) continue;
             it.remove();
             if (e.texture != null) old.add(e.texture);
-            if (ENTRIES.size() <= MAX_TEXTURES) break;
         }
         old.forEach(Minecraft.getInstance().getTextureManager()::release);
     }
 
+    private static boolean wanted(Entry e) { return frame - e.wantedFrame <= 125; }
+
     private static void load(Key key, Entry entry, String url) {
         NativeImage image = null;
+        long retry = 0;
         try {
+            cleanOnce();
             // Not on screen for about two seconds: drop it instead of downloading what nobody sees.
-            if (frame - entry.wantedFrame <= 125) image = decode(bytes(key, url));
+            if (wanted(entry)) image = decode(bytes(key, url));
         } catch (Exception ex) {
+            retry = ex instanceof MissingTile ? RETRY_MISSING_MS : RETRY_MS;
             LogUtils.getLogger().debug("[realmap] Tile {} failed: {}", key, ex.toString());
         }
-        READY.add(new Loaded(key, entry, image));
+        READY.add(new Loaded(key, entry, image, retry));
+    }
+
+    private static Path root() { return FMLPaths.GAMEDIR.get().resolve("realmap-tiles"); }
+
+    /** Once per game start, on a loader thread: deletes tiles that expired over a week ago. */
+    private static void cleanOnce() {
+        if (!CLEANED.compareAndSet(false, true) || !Files.isDirectory(root())) return;
+        long now = System.currentTimeMillis();
+        try {
+            Files.walkFileTree(root(), new SimpleFileVisitor<>() {
+                @Override public FileVisitResult visitFile(Path f, BasicFileAttributes a) throws IOException {
+                    String name = f.getFileName().toString();
+                    synchronized (DISK) {
+                        // An .etag has no expiry of its own and goes with its tile; other files are tiles or leftovers.
+                        if (!name.endsWith(".etag") && CacheRules.shouldDelete(a.lastModifiedTime().toMillis(), now)) {
+                            Files.deleteIfExists(f);
+                            Files.deleteIfExists(f.resolveSibling(name.replace(".tile", ".etag")));
+                        }
+                    }
+                    return FileVisitResult.CONTINUE;
+                }
+
+                @Override public FileVisitResult visitFileFailed(Path f, IOException ex) { return FileVisitResult.CONTINUE; }
+
+                @Override public FileVisitResult postVisitDirectory(Path d, IOException ex) throws IOException {
+                    synchronized (DISK) {
+                        boolean empty;
+                        try (var list = Files.list(d)) { empty = list.findAny().isEmpty(); }
+                        if (empty) Files.deleteIfExists(d);
+                    }
+                    return FileVisitResult.CONTINUE;
+                }
+            });
+        } catch (IOException ex) {
+            LogUtils.getLogger().warn("[realmap] Could not clean old map tiles: {}", ex.toString());
+        }
     }
 
     /** Minecraft's own reader takes PNG only; satellite tiles are JPEG. */
@@ -155,46 +210,41 @@ final class Tiles {
     private static byte[] bytes(Key key, String url) throws IOException, InterruptedException {
         String folder = key.layer == Layer.CUSTOM ? "custom-" + Integer.toHexString(key.layer.url().hashCode())
                 : key.layer.name().toLowerCase(java.util.Locale.ROOT);
-        Path file = FMLPaths.GAMEDIR.get().resolve("realmap-tiles").resolve(folder).resolve(key.z + "/" + key.x + "/" + key.y + ".tile");
+        Path file = root().resolve(folder).resolve(key.z + "/" + key.x + "/" + key.y + ".tile");
         Path tag = file.resolveSibling(key.y + ".etag");
-        boolean onDisk = Files.isRegularFile(file);
-        if (onDisk && System.currentTimeMillis() < Files.getLastModifiedTime(file).toMillis()) return Files.readAllBytes(file);
+        byte[] stored = null;
+        String storedTag = null;
+        synchronized (DISK) {
+            if (Files.isRegularFile(file)) {
+                stored = Files.readAllBytes(file);
+                if (System.currentTimeMillis() < Files.getLastModifiedTime(file).toMillis()) return stored;
+                if (Files.isRegularFile(tag)) storedTag = Files.readString(tag);
+            }
+        }
         try {
             HttpRequest.Builder req = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(20)).header("User-Agent", USER_AGENT);
-            if (onDisk && Files.isRegularFile(tag)) req.header("If-None-Match", Files.readString(tag));
+            if (storedTag != null) req.header("If-None-Match", storedTag);
             HttpResponse<byte[]> res = client().send(req.build(), HttpResponse.BodyHandlers.ofByteArray());
-            FileTime expires = FileTime.fromMillis(System.currentTimeMillis() + lifetime(res));
-            if (res.statusCode() == 304 && onDisk) {
-                Files.setLastModifiedTime(file, expires);
-                return Files.readAllBytes(file);
+            boolean unchanged = res.statusCode() == 304 && stored != null;
+            if (res.statusCode() == 404) throw new MissingTile();
+            if (!unchanged && res.statusCode() != 200) throw new IOException("HTTP " + res.statusCode());
+            byte[] body = unchanged ? stored : res.body();
+            String newTag = res.headers().firstValue("etag").orElse(unchanged ? storedTag : null);
+            long now = System.currentTimeMillis();
+            long life = CacheRules.lifetime(res.headers().firstValue("cache-control").orElse(null), res.headers().firstValue("expires").orElse(null), now);
+            synchronized (DISK) {
+                Files.createDirectories(file.getParent());
+                Path tmp = Files.createTempFile(file.getParent(), "t", ".tmp");
+                Files.write(tmp, body);
+                Files.setLastModifiedTime(tmp, FileTime.fromMillis(now + life));
+                Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
+                if (newTag != null) Files.writeString(tag, newTag); else Files.deleteIfExists(tag);
             }
-            if (res.statusCode() != 200) throw new IOException("HTTP " + res.statusCode());
-            Files.createDirectories(file.getParent());
-            Path tmp = Files.createTempFile(file.getParent(), "t", ".tmp");
-            Files.write(tmp, res.body());
-            Files.setLastModifiedTime(tmp, expires);
-            Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
-            String etag = res.headers().firstValue("etag").orElse(null);
-            if (etag != null) Files.writeString(tag, etag); else Files.deleteIfExists(tag);
-            return res.body();
+            return body;
         } catch (IOException ex) {
-            if (onDisk) return Files.readAllBytes(file);
+            if (stored != null) return stored;
             throw ex;
         }
-    }
-
-    private static final Pattern MAX_AGE = Pattern.compile("(?:^|[ ,])max-age=(\\d{1,9})");
-
-    private static long lifetime(HttpResponse<?> res) {
-        Matcher m = MAX_AGE.matcher(res.headers().firstValue("cache-control").orElse(""));
-        if (m.find()) return Long.parseLong(m.group(1)) * 1000;
-        try {
-            String e = res.headers().firstValue("expires").orElse(null);
-            if (e != null) return Math.max(0, ZonedDateTime.parse(e, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant().toEpochMilli() - System.currentTimeMillis());
-        } catch (DateTimeParseException ignored) {
-            // an unreadable date counts as no date
-        }
-        return DEFAULT_TTL_MS;
     }
 
     private static synchronized HttpClient client() {

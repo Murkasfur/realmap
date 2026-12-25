@@ -1,0 +1,17 @@
+{
+  "realmap.world.on": "असली नक्शा: चालू",
+  "realmap.world.off": "असली नक्शा: बंद",
+  "realmap.minimap.on": "मिनीमैप पर असली नक्शा: चालू",
+  "realmap.minimap.off": "मिनीमैप पर असली नक्शा: बंद",
+  "realmap.opacity": "अपारदर्शिता: %s%%",
+  "realmap.opacity.tip": "असली नक्शा Xaero के नक्शे को कितना ढकता है",
+  "realmap.noscale": "यह Tellus की दुनिया नहीं है: config/realmap-client.toml में worldScale सेट करें",
+  "realmap.layer.streets": "सड़कें",
+  "realmap.layer.topo": "भू-आकृति",
+  "realmap.layer.satellite": "उपग्रह",
+  "realmap.layer.custom": "अपना",
+  "realmap.layer.tip": "नक्शे का प्रकार: बदलने के लिए क्लिक करें",
+  "key.realmap.toggle_world": "विश्व नक्शे पर असली नक्शा चालू/बंद करें",
+  "key.realmap.toggle_minimap": "मिनीमैप पर असली नक्शा चालू/बंद करें",
+  "key.categories.realmap": "Real Map"
+}

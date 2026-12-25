@@ -1,0 +1,17 @@
+{
+  "realmap.world.on": "Bản đồ thật: bật",
+  "realmap.world.off": "Bản đồ thật: tắt",
+  "realmap.minimap.on": "Bản đồ thật trên bản đồ nhỏ: bật",
+  "realmap.minimap.off": "Bản đồ thật trên bản đồ nhỏ: tắt",
+  "realmap.opacity": "Độ mờ đục: %s%%",
+  "realmap.opacity.tip": "Mức độ bản đồ thật che bản đồ của Xaero",
+  "realmap.noscale": "Không phải thế giới Tellus: đặt worldScale trong config/realmap-client.toml",
+  "realmap.layer.streets": "Đường phố",
+  "realmap.layer.topo": "Địa hình",
+  "realmap.layer.satellite": "Vệ tinh",
+  "realmap.layer.custom": "Tùy chỉnh",
+  "realmap.layer.tip": "Kiểu bản đồ: nhấp để đổi",
+  "key.realmap.toggle_world": "Bật/tắt bản đồ thật trên bản đồ thế giới",
+  "key.realmap.toggle_minimap": "Bật/tắt bản đồ thật trên bản đồ nhỏ",
+  "key.categories.realmap": "Real Map"
+}

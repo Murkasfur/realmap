@@ -1,0 +1,17 @@
+{
+  "realmap.world.on": "실제 지도: 켜짐",
+  "realmap.world.off": "실제 지도: 꺼짐",
+  "realmap.minimap.on": "미니맵의 실제 지도: 켜짐",
+  "realmap.minimap.off": "미니맵의 실제 지도: 꺼짐",
+  "realmap.opacity": "불투명도: %s%%",
+  "realmap.opacity.tip": "실제 지도가 Xaero 지도를 덮는 정도",
+  "realmap.noscale": "Tellus 세계가 아닙니다: config/realmap-client.toml에서 worldScale을 설정하세요",
+  "realmap.layer.streets": "도로",
+  "realmap.layer.topo": "지형",
+  "realmap.layer.satellite": "위성",
+  "realmap.layer.custom": "사용자",
+  "realmap.layer.tip": "지도 종류: 클릭하여 전환",
+  "key.realmap.toggle_world": "세계 지도에서 실제 지도 켜기/끄기",
+  "key.realmap.toggle_minimap": "미니맵에서 실제 지도 켜기/끄기",
+  "key.categories.realmap": "Real Map"
+}

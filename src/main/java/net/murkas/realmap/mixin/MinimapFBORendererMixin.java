@@ -28,7 +28,7 @@ public abstract class MinimapFBORendererMixin {
     private void realmap$overlay(MinimapSession session, GuiGraphics g, MinimapProcessor p, Vec3 pos, ResourceKey<Level> dim, double dimScale,
                                  int viewW, float partial, int level, boolean useWorldMap, boolean lockedNorth, int shape, double ps, double pc,
                                  boolean cave, CustomVertexConsumers cvc, CallbackInfo ci) {
-        if (!Config.MINIMAP.get() || dim != Level.OVERWORLD) return;
+        if (!Config.MINIMAP.get() || dim != Level.OVERWORLD || p.isCaveModeDisplayed()) return;
         double metres = WorldScale.get();
         if (metres <= 0) return;
         double zoom = ((MinimapRendererAccessor) this).realmap$zoom();

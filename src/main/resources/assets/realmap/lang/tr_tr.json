@@ -1,0 +1,17 @@
+{
+  "realmap.world.on": "Gerçek harita: açık",
+  "realmap.world.off": "Gerçek harita: kapalı",
+  "realmap.minimap.on": "Mini haritada gerçek harita: açık",
+  "realmap.minimap.off": "Mini haritada gerçek harita: kapalı",
+  "realmap.opacity": "Opaklık: %%%s",
+  "realmap.opacity.tip": "Gerçek haritanın Xaero haritasını ne kadar kapladığı",
+  "realmap.noscale": "Tellus dünyası değil: config/realmap-client.toml içinde worldScale ayarla",
+  "realmap.layer.streets": "Sokaklar",
+  "realmap.layer.topo": "Arazi",
+  "realmap.layer.satellite": "Uydu",
+  "realmap.layer.custom": "Özel",
+  "realmap.layer.tip": "Harita türü: değiştirmek için tıkla",
+  "key.realmap.toggle_world": "Dünya haritasında gerçek haritayı aç/kapat",
+  "key.realmap.toggle_minimap": "Mini haritada gerçek haritayı aç/kapat",
+  "key.categories.realmap": "Real Map"
+}

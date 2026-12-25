@@ -25,7 +25,8 @@ public abstract class MinimapRendererMixin {
                                 int x, int y, float scale, MultiBufferSource.BufferSource buffers, Operation<Void> original) {
         original.call(self, g, session, minimap, height, size, pos, x, y, scale, buffers);
         var level = Minecraft.getInstance().level;
-        if (Config.MINIMAP.get() && level != null && level.dimension() == Level.OVERWORLD && WorldScale.get() > 0)
+        if (Config.MINIMAP.get() && level != null && level.dimension() == Level.OVERWORLD && WorldScale.get() > 0
+                && !session.getProcessor().isCaveModeDisplayed())
             MapControls.minimapCredit(g, x + 9, y + size - 9, size - 18);
     }
 }

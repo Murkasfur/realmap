@@ -1,0 +1,17 @@
+{
+  "realmap.world.on": "Skutečná mapa: zapnuta",
+  "realmap.world.off": "Skutečná mapa: vypnuta",
+  "realmap.minimap.on": "Skutečná mapa na minimapě: zapnuta",
+  "realmap.minimap.off": "Skutečná mapa na minimapě: vypnuta",
+  "realmap.opacity": "Krytí: %s%%",
+  "realmap.opacity.tip": "Jak moc skutečná mapa překrývá mapu Xaero",
+  "realmap.noscale": "Toto není svět Tellus: nastav worldScale v config/realmap-client.toml",
+  "realmap.layer.streets": "Ulice",
+  "realmap.layer.topo": "Reliéf",
+  "realmap.layer.satellite": "Satelit",
+  "realmap.layer.custom": "Vlastní",
+  "realmap.layer.tip": "Druh mapy: klikni pro změnu",
+  "key.realmap.toggle_world": "Přepnout skutečnou mapu na mapě světa",
+  "key.realmap.toggle_minimap": "Přepnout skutečnou mapu na minimapě",
+  "key.categories.realmap": "Real Map"
+}

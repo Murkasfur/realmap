@@ -3,6 +3,7 @@ package net.murkas.realmap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.CommonComponents;
@@ -57,14 +58,31 @@ public final class MapControls {
         private int percent() { return (int) Math.round(MIN + value * (MAX - MIN)); }
         @Override protected void updateMessage() { setMessage(Component.translatable("realmap.opacity", percent())); }
         @Override protected void applyValue() { Config.OPACITY.set(percent()); }
+        @Override public boolean keyPressed(int key, int scan, int mods) {
+            int before = Config.OPACITY.get();
+            boolean used = super.keyPressed(key, scan, mods);
+            if (Config.OPACITY.get() != before) Config.OPACITY.save();
+            return used;
+        }
         @Override public void onRelease(double mx, double my) { super.onRelease(mx, my); Config.OPACITY.save(); }
 
         @Override public void renderWidget(GuiGraphics g, int mx, int my, float pt) {
             g.fill(getX(), getY(), getX() + width, getY() + height, 0xA0202020);
             g.fill(getX(), getY(), getX() + (int) (value * width), getY() + height, 0x9055DD66);
             g.renderOutline(getX(), getY(), width, height, isHoveredOrFocused() ? 0xFFFFFFFF : 0xFF707070);
-            g.drawCenteredString(Minecraft.getInstance().font, getMessage(), getX() + width / 2, getY() + 3, 0xFFFFFFFF);
+            label(g, this);
         }
+    }
+
+    /** Centred text, shrunk when a translation is longer than the button. */
+    private static void label(GuiGraphics g, AbstractWidget w) {
+        var font = Minecraft.getInstance().font;
+        float scale = Math.min(1, (w.getWidth() - 4f) / Math.max(1, font.width(w.getMessage())));
+        g.pose().pushPose();
+        g.pose().translate(w.getX() + w.getWidth() / 2f, w.getY() + w.getHeight() / 2f, 0);
+        g.pose().scale(scale, scale, 1);
+        g.drawCenteredString(font, w.getMessage(), 0, -4, 0xFFFFFFFF);
+        g.pose().popPose();
     }
 
     /** Steps through streets, topographic and satellite pictures. */
@@ -88,7 +106,7 @@ public final class MapControls {
         @Override protected void renderWidget(GuiGraphics g, int mx, int my, float pt) {
             g.fill(getX(), getY(), getX() + width, getY() + height, isHoveredOrFocused() ? 0xC0606060 : 0xA0202020);
             g.renderOutline(getX(), getY(), width, height, 0xFF707070);
-            g.drawCenteredString(Minecraft.getInstance().font, getMessage(), getX() + width / 2, getY() + 6, 0xFFFFFFFF);
+            label(g, this);
         }
     }
 

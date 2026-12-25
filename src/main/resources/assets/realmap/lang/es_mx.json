@@ -1,0 +1,17 @@
+{
+  "realmap.world.on": "Mapa real: activado",
+  "realmap.world.off": "Mapa real: desactivado",
+  "realmap.minimap.on": "Mapa real en el minimapa: activado",
+  "realmap.minimap.off": "Mapa real en el minimapa: desactivado",
+  "realmap.opacity": "Opacidad: %s%%",
+  "realmap.opacity.tip": "Cuánto cubre el mapa real al mapa de Xaero",
+  "realmap.noscale": "No es un mundo de Tellus: ajusta worldScale en config/realmap-client.toml",
+  "realmap.layer.streets": "Calles",
+  "realmap.layer.topo": "Relieve",
+  "realmap.layer.satellite": "Satélite",
+  "realmap.layer.custom": "Propio",
+  "realmap.layer.tip": "Tipo de mapa: haz clic para cambiar",
+  "key.realmap.toggle_world": "Mostrar u ocultar el mapa real en el mapa del mundo",
+  "key.realmap.toggle_minimap": "Mostrar u ocultar el mapa real en el minimapa",
+  "key.categories.realmap": "Real Map"
+}

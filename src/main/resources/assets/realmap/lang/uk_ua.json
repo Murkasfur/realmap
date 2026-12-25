@@ -1,0 +1,17 @@
+{
+  "realmap.world.on": "Реальна мапа: увімкнена",
+  "realmap.world.off": "Реальна мапа: вимкнена",
+  "realmap.minimap.on": "Реальна мапа на мінімапі: увімкнена",
+  "realmap.minimap.off": "Реальна мапа на мінімапі: вимкнена",
+  "realmap.opacity": "Видимість: %s%%",
+  "realmap.opacity.tip": "Наскільки щільно реальна мапа закриває мапу Xaero",
+  "realmap.noscale": "Це не світ Tellus: задай worldScale у config/realmap-client.toml",
+  "realmap.layer.streets": "Вулиці",
+  "realmap.layer.topo": "Рельєф",
+  "realmap.layer.satellite": "Супутник",
+  "realmap.layer.custom": "Своя",
+  "realmap.layer.tip": "Вигляд мапи: натисни, щоб змінити",
+  "key.realmap.toggle_world": "Реальна мапа на великій мапі",
+  "key.realmap.toggle_minimap": "Реальна мапа на мінімапі",
+  "key.categories.realmap": "Real Map"
+}

@@ -1,0 +1,17 @@
+{
+  "realmap.world.on": "真實地圖：開",
+  "realmap.world.off": "真實地圖：關",
+  "realmap.minimap.on": "小地圖上的真實地圖：開",
+  "realmap.minimap.off": "小地圖上的真實地圖：關",
+  "realmap.opacity": "不透明度：%s%%",
+  "realmap.opacity.tip": "真實地圖覆蓋 Xaero 地圖的程度",
+  "realmap.noscale": "不是 Tellus 世界：請在 config/realmap-client.toml 中設定 worldScale",
+  "realmap.layer.streets": "街道",
+  "realmap.layer.topo": "地形",
+  "realmap.layer.satellite": "衛星",
+  "realmap.layer.custom": "自訂",
+  "realmap.layer.tip": "地圖樣式：點擊切換",
+  "key.realmap.toggle_world": "在世界地圖上開關真實地圖",
+  "key.realmap.toggle_minimap": "在小地圖上開關真實地圖",
+  "key.categories.realmap": "Real Map"
+}
