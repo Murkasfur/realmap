@@ -13,5 +13,5 @@
   "realmap.layer.tip": "地図の種類：クリックで切り替え",
   "key.realmap.toggle_world": "ワールドマップの現実の地図を切り替え",
   "key.realmap.toggle_minimap": "ミニマップの現実の地図を切り替え",
-  "key.categories.realmap": "Real Map"
+  "key.categories.realmap": "Tellus: RealMap"
 }

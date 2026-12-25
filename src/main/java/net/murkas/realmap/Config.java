@@ -1,34 +1,36 @@
 package net.murkas.realmap;
 
-import net.neoforged.neoforge.common.ModConfigSpec;
-
+/** All options, independent of how a loader stores them. */
 public final class Config {
-    public static final ModConfigSpec SPEC;
-    public static final ModConfigSpec.BooleanValue WORLD_MAP;
-    public static final ModConfigSpec.BooleanValue MINIMAP;
-    public static final ModConfigSpec.IntValue OPACITY;
-    public static final ModConfigSpec.DoubleValue WORLD_SCALE;
-    public static final ModConfigSpec.EnumValue<Layer> LAYER;
-    public static final ModConfigSpec.ConfigValue<String> CUSTOM_URL;
-    public static final ModConfigSpec.ConfigValue<String> CUSTOM_CREDIT;
-    public static final ModConfigSpec.IntValue CUSTOM_MAX_ZOOM;
-
-    static {
-        ModConfigSpec.Builder b = new ModConfigSpec.Builder();
-        WORLD_MAP = b.comment("Show the real map on Xaero's World Map").define("worldMap", true);
-        MINIMAP = b.comment("Show the real map on Xaero's Minimap").define("minimap", true);
-        OPACITY = b.comment("How strongly the real map covers Xaero's map, in percent").defineInRange("opacity", 60, 5, 100);
-        WORLD_SCALE = b.comment("Metres per block. 0 = read it from the Tellus world (single player). Set it by hand on servers.")
-                .defineInRange("worldScale", 0.0, 0.0, 40000.0);
-        LAYER = b.comment("Which map picture to show").defineEnum("layer", Layer.STREETS);
-        CUSTOM_URL = b.comment("Your own tile server for the CUSTOM layer; {z} {x} {y} are replaced. Only use servers that allow it.")
-                .define("customTileUrl", "");
-        CUSTOM_CREDIT = b.comment("Credit line your tile server asks for").define("customCredit", "");
-        CUSTOM_MAX_ZOOM = b.comment("Deepest zoom your tile server has").defineInRange("customMaxZoom", 19, 1, 22);
-        SPEC = b.build();
+    /** Creates options in the loader's own config file. */
+    public interface Store {
+        Setting<Boolean> flag(String name, boolean def, String comment);
+        Setting<Integer> number(String name, int def, int min, int max, String comment);
+        Setting<Double> decimal(String name, double def, double min, double max, String comment);
+        Setting<String> text(String name, String def, String comment);
+        <E extends Enum<E>> Setting<E> choice(String name, E def, String comment);
     }
 
-    static void toggle(ModConfigSpec.BooleanValue v) {
+    public static Setting<Boolean> WORLD_MAP, MINIMAP;
+    public static Setting<Integer> OPACITY, CUSTOM_MAX_ZOOM;
+    public static Setting<Double> WORLD_SCALE;
+    public static Setting<Layer> LAYER;
+    public static Setting<String> CUSTOM_URL, CUSTOM_CREDIT;
+
+    static void define(Store s) {
+        WORLD_MAP = s.flag("worldMap", true, "Show the real map on Xaero's World Map");
+        MINIMAP = s.flag("minimap", true, "Show the real map on Xaero's Minimap");
+        OPACITY = s.number("opacity", 60, 5, 100, "How strongly the real map covers Xaero's map, in percent");
+        WORLD_SCALE = s.decimal("worldScale", 0.0, 0.0, 40000.0,
+                "Metres per block. 0 = read it from the Tellus world (single player). Set it by hand on servers.");
+        LAYER = s.choice("layer", Layer.STREETS, "Which map picture to show");
+        CUSTOM_URL = s.text("customTileUrl", "",
+                "Your own tile server for the CUSTOM layer; {z} {x} {y} are replaced. Only use servers that allow it.");
+        CUSTOM_CREDIT = s.text("customCredit", "", "Credit line your tile server asks for");
+        CUSTOM_MAX_ZOOM = s.number("customMaxZoom", 19, 1, 22, "Deepest zoom your tile server has");
+    }
+
+    static void toggle(Setting<Boolean> v) {
         v.set(!v.get());
         v.save();
     }

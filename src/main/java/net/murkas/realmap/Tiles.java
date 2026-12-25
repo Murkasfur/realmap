@@ -28,7 +28,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.fml.loading.FMLPaths;
 import org.lwjgl.stb.STBImage;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
@@ -40,7 +39,7 @@ final class Tiles {
     private static final long RETRY_MS = 30_000;
     /** The server says it has no such tile; no use asking again soon. */
     private static final long RETRY_MISSING_MS = 600_000;
-    private static final String USER_AGENT = "RealMap/" + RealMap.version() + " (Minecraft mod; +https://github.com/Murkasfur/realmap; contact: info@murkas.net)";
+    private static final String USER_AGENT = "RealMap/" + RealMap.platform().modVersion() + " (Minecraft mod; +https://github.com/Murkasfur/realmap; contact: info@murkas.net)";
 
     record Key(Layer layer, int z, int x, int y) {}
 
@@ -149,7 +148,7 @@ final class Tiles {
         READY.add(new Loaded(key, entry, image, retry));
     }
 
-    private static Path root() { return FMLPaths.GAMEDIR.get().resolve("realmap-tiles"); }
+    private static Path root() { return RealMap.platform().gameDir().resolve("realmap-tiles"); }
 
     /** Once per game start, on a loader thread: deletes tiles that expired over a week ago. */
     private static void cleanOnce() {

@@ -1,4 +1,4 @@
-# Real Map
+# Tellus: RealMap
 
 Shows the real-world map on [Xaero's World Map](https://modrinth.com/mod/xaeros-world-map) and [Xaero's Minimap](https://modrinth.com/mod/xaeros-minimap) while you play on a real-scale Earth made by [Tellus](https://modrinth.com/mod/tellus). Your explored map stays visible underneath.
 
@@ -10,7 +10,7 @@ Shows the real-world map on [Xaero's World Map](https://modrinth.com/mod/xaeros-
 - Three pictures to choose from: streets, topographic and satellite
 - An opacity slider, from a light hint to fully covering
 - Translations into 21 languages besides English
-- Key bindings for both maps (unbound by default, see Controls > Real Map)
+- Key bindings for both maps (unbound by default, see Controls > Tellus: RealMap)
 
 | Topographic | Satellite | Minimap |
 |---|---|---|
@@ -47,8 +47,10 @@ Java 21 is needed.
 
 The jar appears in `build/libs`.
 
+Plans and where to start are in the [roadmap](docs/ROADMAP.md).
+
 ## Contact
 
 Murkas, info@murkas.net. Bugs are welcome in [Issues](https://github.com/Murkasfur/realmap/issues).
 
-Licensed under the [MIT License](LICENSE). This project is not affiliated with Xaero, Tellus or the map providers.
+Licensed under the [MIT License](LICENSE). This is an unofficial add-on, not affiliated with Tellus, Xaero or the map providers.

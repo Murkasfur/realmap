@@ -6,7 +6,7 @@
   "realmap.opacity": "Opacity: %s%%",
   "realmap.opacity.tip": "How strongly the real map covers Xaero's map",
   "realmap.noscale": "Not a Tellus world: set worldScale in config/realmap-client.toml",
-  "key.categories.realmap": "Real Map",
+  "key.categories.realmap": "Tellus: RealMap",
   "key.realmap.toggle_world": "Toggle real map on the world map",
   "key.realmap.toggle_minimap": "Toggle real map on the minimap",
   "realmap.layer.streets": "Streets",

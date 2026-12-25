@@ -10,16 +10,15 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.common.ModConfigSpec;
 
 /** The buttons added to Xaero's full-screen map. */
 public final class MapControls {
     public static final class Toggle extends Button {
-        private final ModConfigSpec.BooleanValue value;
+        private final Setting<Boolean> value;
         private final String name;
         private final ResourceLocation icon;
 
-        public Toggle(int x, int y, String name, ModConfigSpec.BooleanValue value) {
+        public Toggle(int x, int y, String name, Setting<Boolean> value) {
             super(x, y, 20, 20, CommonComponents.EMPTY, b -> {}, DEFAULT_NARRATION);
             this.value = value;
             this.name = name;

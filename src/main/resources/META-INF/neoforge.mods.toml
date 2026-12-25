@@ -5,10 +5,10 @@ issueTrackerURL="https://github.com/Murkasfur/realmap/issues"
 [[mods]]
 modId="realmap"
 version="${file.jarVersion}"
-displayName="Real Map"
+displayName="Tellus: RealMap"
 authors="Murkas"
 displayURL="https://github.com/Murkasfur/realmap"
-description='''Shows the real-world map on Xaero's World Map and Minimap in Tellus worlds: streets, terrain or satellite, with adjustable opacity.'''
+description='''Shows the real-world map on Xaero's World Map and Minimap in Tellus worlds: streets, terrain or satellite, with adjustable opacity. Unofficial add-on, not made by the Tellus authors.'''
 [[mixins]]
 config="realmap.mixins.json"
 [[dependencies.realmap]]

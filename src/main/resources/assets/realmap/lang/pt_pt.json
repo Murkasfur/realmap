@@ -13,5 +13,5 @@
   "realmap.layer.tip": "Tipo de mapa: clica para mudar",
   "key.realmap.toggle_world": "Mostrar ou ocultar o mapa real no mapa-múndi",
   "key.realmap.toggle_minimap": "Mostrar ou ocultar o mapa real no minimapa",
-  "key.categories.realmap": "Real Map"
+  "key.categories.realmap": "Tellus: RealMap"
 }

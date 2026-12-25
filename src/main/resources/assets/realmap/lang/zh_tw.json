@@ -13,5 +13,5 @@
   "realmap.layer.tip": "地圖樣式：點擊切換",
   "key.realmap.toggle_world": "在世界地圖上開關真實地圖",
   "key.realmap.toggle_minimap": "在小地圖上開關真實地圖",
-  "key.categories.realmap": "Real Map"
+  "key.categories.realmap": "Tellus: RealMap"
 }

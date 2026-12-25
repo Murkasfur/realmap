@@ -13,5 +13,5 @@
   "realmap.layer.tip": "지도 종류: 클릭하여 전환",
   "key.realmap.toggle_world": "세계 지도에서 실제 지도 켜기/끄기",
   "key.realmap.toggle_minimap": "미니맵에서 실제 지도 켜기/끄기",
-  "key.categories.realmap": "Real Map"
+  "key.categories.realmap": "Tellus: RealMap"
 }

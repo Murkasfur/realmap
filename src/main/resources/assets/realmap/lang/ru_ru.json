@@ -6,7 +6,7 @@
   "realmap.opacity": "Видимость: %s%%",
   "realmap.opacity.tip": "Насколько плотно реальная карта закрывает карту Xaero",
   "realmap.noscale": "Мир не Tellus: задай worldScale в config/realmap-client.toml",
-  "key.categories.realmap": "Real Map",
+  "key.categories.realmap": "Tellus: RealMap",
   "key.realmap.toggle_world": "Реальная карта на большой карте",
   "key.realmap.toggle_minimap": "Реальная карта на миникарте",
   "realmap.layer.streets": "Улицы",

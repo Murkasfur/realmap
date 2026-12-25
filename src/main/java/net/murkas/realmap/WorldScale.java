@@ -1,15 +1,23 @@
 package net.murkas.realmap;
 
 import com.mojang.logging.LogUtils;
-import com.yucareux.tellus.worldgen.EarthChunkGenerator;
 import java.lang.ref.WeakReference;
+import java.util.List;
+import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.server.level.ServerLevel;
-import net.neoforged.fml.ModList;
+import net.murkas.realmap.scale.ScaleSource;
+import net.murkas.realmap.scale.TellusScale;
 
 /** Metres per block of the current world, or 0 when the world has no known place on Earth. */
 public final class WorldScale {
+    private record Generator(String modId, Supplier<ScaleSource> source) {}
+
+    /** Supported Earth generators; the first one that knows the world wins. Suppliers keep absent mods' classes unloaded. */
+    private static final List<Generator> GENERATORS = List.of(
+            new Generator("tellus", () -> new TellusScale()));
+
     /** Weak, so a closed world is not kept in memory. */
     private static WeakReference<IntegratedServer> cachedFor = new WeakReference<>(null);
     private static double cached;
@@ -22,21 +30,22 @@ public final class WorldScale {
         if (cachedFor.get() == server) return cached;
         ServerLevel level = server.overworld();
         if (level == null) return 0;
-        double scale = 0;
-        try {
-            if (ModList.get().isLoaded("tellus")) scale = Tellus.scale(level);
-        } catch (Throwable t) {
-            LogUtils.getLogger().warn("[realmap] Could not read the Tellus world scale", t);
-        }
+        cached = detect(level);
         cachedFor = new WeakReference<>(server);
-        cached = scale;
-        return scale;
+        return cached;
     }
 
-    private static final class Tellus {
-        static double scale(ServerLevel level) {
-            return level.getChunkSource().getGenerator() instanceof EarthChunkGenerator g ? g.settings().worldScale() : 0;
+    private static double detect(ServerLevel level) {
+        for (Generator g : GENERATORS) {
+            if (!RealMap.platform().isModLoaded(g.modId)) continue;
+            try {
+                double metres = g.source.get().metresPerBlock(level);
+                if (metres > 0) return metres;
+            } catch (Throwable t) {
+                LogUtils.getLogger().warn("[realmap] Could not read the world scale from {}", g.modId, t);
+            }
         }
+        return 0;
     }
 
     private WorldScale() {}
