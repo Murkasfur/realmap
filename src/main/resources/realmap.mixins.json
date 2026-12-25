@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "net.murkas.realmap.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "GuiMapMixin",
+    "MinimapFBORendererMixin",
+    "MinimapRendererAccessor",
+    "MinimapRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

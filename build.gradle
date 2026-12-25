@@ -1,0 +1,35 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.107'
+}
+
+version = '1.1.0'
+group = 'net.murkas.realmap'
+base { archivesName = 'realmap-neoforge-1.21.1' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    mavenCentral()
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+neoForge {
+    version = '21.1.268'
+    mods { realmap { sourceSet sourceSets.main } }
+    runs { client { client() } }
+}
+
+dependencies {
+    compileOnly 'maven.modrinth:xaeros-world-map:neoforge-1.21.1-1.47.0'
+    compileOnly 'maven.modrinth:xaeros-minimap:neoforge-1.21.1-26.6.0'
+    compileOnly 'maven.modrinth:tellus:RW0TPkvS'
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+jar {
+    manifest.attributes('Implementation-Version': project.version)
+    from('LICENSE')
+}

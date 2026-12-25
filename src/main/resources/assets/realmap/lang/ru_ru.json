@@ -1,0 +1,17 @@
+{
+  "realmap.world.on": "Реальная карта: включена",
+  "realmap.world.off": "Реальная карта: выключена",
+  "realmap.minimap.on": "Реальная карта на миникарте: включена",
+  "realmap.minimap.off": "Реальная карта на миникарте: выключена",
+  "realmap.opacity": "Видимость: %s%%",
+  "realmap.opacity.tip": "Насколько плотно реальная карта закрывает карту Xaero",
+  "realmap.noscale": "Мир не Tellus: задай worldScale в config/realmap-client.toml",
+  "key.categories.realmap": "Real Map",
+  "key.realmap.toggle_world": "Реальная карта на большой карте",
+  "key.realmap.toggle_minimap": "Реальная карта на миникарте",
+  "realmap.layer.streets": "Улицы",
+  "realmap.layer.topo": "Рельеф",
+  "realmap.layer.satellite": "Спутник",
+  "realmap.layer.custom": "Своя",
+  "realmap.layer.tip": "Вид карты: нажми, чтобы сменить"
+}
