@@ -36,6 +36,8 @@ public abstract class GuiMapMixin extends Screen {
 
     @Unique private boolean realmap$visible() {
         if (!Config.WORLD_MAP.get() || WorldScale.get() <= 0) return false;
+        // Xaero numbers cave layers; this value stands for the surface.
+        if (mapProcessor.getCurrentCaveLayer() != Integer.MAX_VALUE) return false;
         MapDimension d = mapProcessor.getMapWorld().getFutureDimension();
         return d != null && d.getDimId() == Level.OVERWORLD;
     }

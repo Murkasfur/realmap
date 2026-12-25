@@ -33,4 +33,18 @@ class CacheRulesTest {
         assertFalse(CacheRules.shouldDelete(NOW - 1000, NOW));
         assertTrue(CacheRules.shouldDelete(NOW - CacheRules.KEEP_EXPIRED_MS - 1, NOW));
     }
+
+    @Test void refusalsPauseTheServer() {
+        long minute = 60_000;
+        assertEquals(60 * minute, CacheRules.refusalPause(403, null, NOW));
+        assertEquals(5 * minute, CacheRules.refusalPause(429, null, NOW));
+        assertEquals(5 * minute, CacheRules.refusalPause(503, "10", NOW));
+        assertEquals(20 * minute, CacheRules.refusalPause(429, "1200", NOW));
+        assertEquals(60 * minute, CacheRules.refusalPause(503, "Fri, 25 Dec 2026 10:00:00 GMT", NOW));
+        assertEquals(24 * 60 * minute, CacheRules.refusalPause(429, "999999999", NOW));
+    }
+
+    @Test void ordinaryAnswersDoNot() {
+        for (int status : new int[] {200, 304, 404}) assertEquals(0, CacheRules.refusalPause(status, "60", NOW));
+    }
 }

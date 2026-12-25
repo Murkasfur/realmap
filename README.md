@@ -27,7 +27,7 @@ The mod is client-side. On a server, set `worldScale` (metres per block) in `con
 
 ## Network use
 
-Map pictures are downloaded from the selected map server for the area you look at. That server sees your IP address and which tiles were requested. Nothing else is sent. Pictures are kept in `realmap-tiles` in the game folder. Once one passes the server's expiry time, the mod asks the server whether it changed before using it again. Pictures that expired over a week ago are deleted at the next start.
+Map pictures are downloaded from the selected map server for the area you look at. That server sees your IP address and which tiles were requested. Nothing else is sent. Pictures are kept in `realmap-tiles` in the game folder. Once one passes the server's expiry time, the mod asks the server whether it changed before using it again. Pictures that expired over a week ago are deleted at the next start. If a server refuses requests, the mod leaves it alone for at least five minutes, or an hour when it is blocked.
 
 To use another server, set `customTileUrl`, `customCredit` and `customMaxZoom` in the config. Please keep to that server's usage policy.
 

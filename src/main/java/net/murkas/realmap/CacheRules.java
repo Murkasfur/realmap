@@ -26,6 +26,29 @@ final class CacheRules {
         return DEFAULT_MS;
     }
 
+    /**
+     * How long to leave a server alone after it refused a request, or 0 when the answer is not a refusal.
+     * 401 and 403 mean blocked, 429 too many requests, and 5xx that the server itself is struggling.
+     */
+    static long refusalPause(int status, String retryAfter, long now) {
+        boolean blocked = status == 401 || status == 403;
+        if (!blocked && status != 429 && status < 500) return 0;
+        long pause = blocked ? Duration.ofHours(1).toMillis() : Duration.ofMinutes(5).toMillis();
+        return Math.min(Duration.ofDays(1).toMillis(), Math.max(pause, waitFrom(retryAfter, now)));
+    }
+
+    /** Retry-After holds either seconds or a date. */
+    private static long waitFrom(String retryAfter, long now) {
+        if (retryAfter == null) return 0;
+        String v = retryAfter.trim();
+        if (v.matches("\\d{1,9}")) return Long.parseLong(v) * 1000;
+        try {
+            return ZonedDateTime.parse(v, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant().toEpochMilli() - now;
+        } catch (DateTimeParseException ex) {
+            return 0;
+        }
+    }
+
     static boolean shouldDelete(long expiresAt, long now) { return now - expiresAt > KEEP_EXPIRED_MS; }
 
     private CacheRules() {}

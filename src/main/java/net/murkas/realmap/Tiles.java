@@ -20,6 +20,8 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.LinkedBlockingDeque;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -47,14 +49,21 @@ final class Tiles {
         ResourceLocation texture;
         boolean loading;
         long retryAt;
+        /** The server has no such tile, so a coarser one is worth asking for. */
+        boolean missing;
         volatile long wantedFrame;
     }
 
     /** A null image with retryMs 0 means the download was skipped, not that it failed. */
-    private record Loaded(Key key, Entry entry, NativeImage image, long retryMs) {}
+    private record Loaded(Key key, Entry entry, NativeImage image, long retryMs, boolean missing) {}
 
     private static final class MissingTile extends IOException {
         MissingTile() { super("HTTP 404"); }
+    }
+
+    private static final class Refused extends IOException {
+        final long waitMs;
+        Refused(long waitMs) { super("server asked to wait"); this.waitMs = waitMs; }
     }
 
     private static final LinkedHashMap<Key, Entry> ENTRIES = new LinkedHashMap<>(256, 0.75f, true);
@@ -70,6 +79,8 @@ final class Tiles {
         return t;
     });
     private static final Object DISK = new Object();
+    /** Servers that refused requests, by address, and when to try them again. */
+    private static final Map<String, Long> PAUSED_UNTIL = new ConcurrentHashMap<>();
     private static final AtomicBoolean CLEANED = new AtomicBoolean();
     private static HttpClient http;
     private static volatile long frame;
@@ -84,6 +95,7 @@ final class Tiles {
             Loaded l = READY.poll();
             if (l == null) break;
             l.entry.loading = false;
+            l.entry.missing = l.missing;
             if (l.image == null) { l.entry.retryAt = l.retryMs == 0 ? 0 : System.currentTimeMillis() + l.retryMs; continue; }
             if (ENTRIES.get(l.key) != l.entry) { l.image.close(); continue; }
             DynamicTexture tex = new DynamicTexture(l.image);
@@ -109,10 +121,10 @@ final class Tiles {
         return e.texture;
     }
 
-    /** True while waiting to retry after a real error. */
-    static boolean failed(Key key) {
+    /** True when the server said it has no such tile. Other errors must not cause extra requests. */
+    static boolean missing(Key key) {
         Entry e = ENTRIES.get(key);
-        return e != null && e.retryAt > System.currentTimeMillis();
+        return e != null && e.missing;
     }
 
     /**
@@ -137,15 +149,17 @@ final class Tiles {
     private static void load(Key key, Entry entry, String url) {
         NativeImage image = null;
         long retry = 0;
+        boolean missing = false;
         try {
             cleanOnce();
             // Not on screen for about two seconds: drop it instead of downloading what nobody sees.
             if (wanted(entry)) image = decode(bytes(key, url));
         } catch (Exception ex) {
-            retry = ex instanceof MissingTile ? RETRY_MISSING_MS : RETRY_MS;
+            missing = ex instanceof MissingTile;
+            retry = missing ? RETRY_MISSING_MS : ex instanceof Refused r ? Math.max(1000, r.waitMs) : RETRY_MS;
             LogUtils.getLogger().debug("[realmap] Tile {} failed: {}", key, ex.toString());
         }
-        READY.add(new Loaded(key, entry, image, retry));
+        READY.add(new Loaded(key, entry, image, retry, missing));
     }
 
     private static Path root() { return RealMap.platform().gameDir().resolve("realmap-tiles"); }
@@ -220,12 +234,27 @@ final class Tiles {
                 if (Files.isRegularFile(tag)) storedTag = Files.readString(tag);
             }
         }
+        // Keyed by address, so switching the custom server starts afresh.
+        String server = key.layer.url();
+        long wait = PAUSED_UNTIL.getOrDefault(server, 0L) - System.currentTimeMillis();
+        if (wait > 0) {
+            if (stored != null) return stored;
+            throw new Refused(wait);
+        }
         try {
             HttpRequest.Builder req = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(20)).header("User-Agent", USER_AGENT);
             if (storedTag != null) req.header("If-None-Match", storedTag);
             HttpResponse<byte[]> res = client().send(req.build(), HttpResponse.BodyHandlers.ofByteArray());
             boolean unchanged = res.statusCode() == 304 && stored != null;
             if (res.statusCode() == 404) throw new MissingTile();
+            long asked = System.currentTimeMillis();
+            long pause = CacheRules.refusalPause(res.statusCode(), res.headers().firstValue("retry-after").orElse(null), asked);
+            if (pause > 0) {
+                PAUSED_UNTIL.merge(server, asked + pause, Math::max);
+                LogUtils.getLogger().warn("[realmap] {} answered HTTP {}. No new pictures from it for {} min.",
+                        URI.create(url).getHost(), res.statusCode(), Math.ceilDiv(pause, 60_000L));
+                throw new Refused(pause);
+            }
             if (!unchanged && res.statusCode() != 200) throw new IOException("HTTP " + res.statusCode());
             byte[] body = unchanged ? stored : res.body();
             String newTag = res.headers().firstValue("etag").orElse(unchanged ? storedTag : null);

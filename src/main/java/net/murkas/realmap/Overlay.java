@@ -45,13 +45,13 @@ public final class Overlay {
                 int wx = grid.wrap(tx);
                 Tiles.Key key = new Tiles.Key(layer, z, wx, ty);
                 ResourceLocation tex = Tiles.get(key, true);
-                boolean missing = tex == null && Tiles.failed(key);
+                boolean missing = tex == null && Tiles.missing(key);
                 float u0 = 0, v0 = 0, span = 1;
                 // Until the tile arrives, show the matching part of a coarser one. If the server has no such tile, ask for the coarser one.
                 for (int up = 1; tex == null && up <= 5 && up <= z; up++) {
                     Tiles.Key parent = new Tiles.Key(layer, z - up, wx >> up, ty >> up);
                     tex = Tiles.get(parent, missing);
-                    missing = missing && tex == null && Tiles.failed(parent);
+                    missing = missing && tex == null && Tiles.missing(parent);
                     if (tex != null) {
                         span = 1f / (1 << up);
                         u0 = (wx & ((1 << up) - 1)) * span;
